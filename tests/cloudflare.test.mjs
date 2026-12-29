@@ -165,3 +165,80 @@ test('Wikipedia fallback computes visibility without a temporal dead zone error'
   assert.equal(result.knowledge_source, 'Wikipedia');
   assert.ok(result.visibility_score >= 30 && result.visibility_score <= 100);
 });
+
+test('generates a valid multi-page PDF report from audit data', async () => {
+  await import('../frontend/pdf-report.js');
+  const buildSeoPdfBytes = globalThis.buildSeoPdfBytes;
+  assert.equal(typeof buildSeoPdfBytes, 'function');
+
+  const sampleAudit = {
+    domain: 'example.com',
+    overall_score: 82,
+    seo_score: 86,
+    geo_score: 77,
+    aeo_score: 65,
+    modules: {
+      technical_seo: {
+        status: 'ok',
+        data: {
+          score: 88,
+          issues: ['No RSS feed detected'],
+          page_meta: { title: 'Example Domain — Modern Cloud Platform', description: 'Build and deploy fast web apps with Example Domain.', canonical_url: 'https://example.com/' },
+        },
+      },
+      on_page_seo: {
+        status: 'ok',
+        data: {
+          score: 84,
+          issues: ['Add more internal links'],
+          headings: { h1: 1, h2: 4, h3: 2, h4_plus: 0, h1_texts: ['Example Domain'], skipped_level: false },
+          links: { internal: 5, external: 2, nofollow: 0, total: 7 },
+          content: { word_count: 850, reading_time_min: 4, paragraph_count: 10, has_faq: true, has_table: false, has_video: false },
+          seo_signals: {
+            title_length: 39,
+            title_status: 'optimal',
+            meta_description_length: 51,
+            meta_description_status: 'short',
+            canonical_url: 'https://example.com/',
+            canonical_status: 'self',
+            robots_directives: { noindex: false, nofollow: false, noarchive: false, nosnippet: false },
+            duplicate_meta_tags: { titles: 1, descriptions: 1, canonicals: 1 },
+            text_to_html_ratio_pct: 22.5,
+            link_anchor_quality: { generic_anchors: 0, empty_anchors: 0, total_checked: 7 },
+            keyword_analysis: {
+              primary_keyword: 'cloud',
+              alignment_score: 75,
+              in_title: true,
+              in_meta_description: false,
+              in_h1: true,
+              in_h2: true,
+              top_keywords: [{ word: 'cloud', count: 8, density_pct: 2.1 }],
+            },
+            semantic_landmarks: { main: true, article: false, nav: true, header: true, footer: true },
+            empty_headings: 0,
+          },
+        },
+      },
+      recommendations: {
+        status: 'ok',
+        data: Array.from({ length: 12 }, (_, idx) => ({
+          template_id: `rec_${idx}`,
+          title: `Recommendation ${idx + 1}`,
+          what_to_do: 'Implement structured data and improve internal linking across key landing pages.',
+          impact: 8,
+          effort: 3,
+        })),
+      },
+    },
+  };
+
+  const bytes = buildSeoPdfBytes(sampleAudit);
+  assert.ok(bytes instanceof Uint8Array);
+  assert.ok(bytes.length > 1500);
+  const text = Buffer.from(bytes).toString('latin1');
+  assert.ok(text.startsWith('%PDF-1.4'));
+  assert.ok(text.trimEnd().endsWith('%%EOF'));
+  assert.ok(text.includes('example.com'));
+  assert.ok(text.includes('SEO Deep-Dive Highlights'));
+  assert.ok(text.includes('Page 2 of'));
+});

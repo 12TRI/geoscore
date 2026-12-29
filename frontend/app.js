@@ -2596,11 +2596,36 @@ function wireActionButtons(data) {
     });
   }
 
-  // PDF export — opens a formatted report in a new window (print/save as PDF from there)
+  // Direct PDF download — generates a multi-page PDF file and downloads it
   const exportBtn = document.getElementById('export-btn');
   if (exportBtn && !exportBtn.dataset.wired) {
     exportBtn.dataset.wired = '1';
-    exportBtn.addEventListener('click', () => openReportWindow(data));
+    exportBtn.addEventListener('click', () => {
+      if (typeof window.downloadSeoPdfReport === 'function') {
+        const orig = exportBtn.innerHTML;
+        exportBtn.textContent = '⏳ Building PDF…';
+        setTimeout(() => {
+          try {
+            window.downloadSeoPdfReport(data);
+            exportBtn.textContent = '✓ Downloaded!';
+          } catch {
+            openReportWindow(data);
+            exportBtn.innerHTML = orig;
+            return;
+          }
+          setTimeout(() => { exportBtn.innerHTML = orig; }, 2000);
+        }, 30);
+      } else {
+        openReportWindow(data);
+      }
+    });
+  }
+
+  // Printable HTML report preview
+  const printReportBtn = document.getElementById('print-report-btn');
+  if (printReportBtn && !printReportBtn.dataset.wired) {
+    printReportBtn.dataset.wired = '1';
+    printReportBtn.addEventListener('click', () => openReportWindow(data));
   }
 
   // (shareBtn already wired above — duplicate block removed)
@@ -3202,6 +3227,43 @@ function renderSection(d) {
         ${content.has_table ? '<span class="bg-blue-50 text-blue-700 border border-blue-200 text-xs px-2.5 py-1 rounded-full font-medium">✓ Table</span>' : ''}
         ${content.has_video ? '<span class="bg-green-50 text-green-700 border border-green-200 text-xs px-2.5 py-1 rounded-full font-medium">✓ Video content</span>' : ''}
       </div>
+      ${data.seo_signals ? (() => {
+        const sig = data.seo_signals;
+        const kw = sig.keyword_analysis ?? {};
+        const anchors = sig.link_anchor_quality ?? {};
+        const dups = sig.duplicate_meta_tags ?? {};
+        const lm = sig.semantic_landmarks ?? {};
+        const alignColor = kw.alignment_score >= 75 ? 'text-green-700 bg-green-50 border-green-200' : kw.alignment_score >= 50 ? 'text-amber-700 bg-amber-50 border-amber-200' : 'text-orange-700 bg-orange-50 border-orange-200';
+        const ratioColor = sig.text_to_html_ratio_pct >= 15 ? 'text-green-700 bg-green-50 border-green-200' : sig.text_to_html_ratio_pct >= 10 ? 'text-slate-600 bg-slate-50 border-slate-200' : 'text-amber-700 bg-amber-50 border-amber-200';
+        const canonBadge = sig.canonical_status === 'self'
+          ? '<span class="bg-green-50 text-green-700 border border-green-200 text-xs px-2 py-0.5 rounded-full">✓ Self-canonical</span>'
+          : sig.canonical_status === 'cross-domain'
+          ? '<span class="bg-red-50 text-red-700 border border-red-200 text-xs px-2 py-0.5 rounded-full font-medium">⚠ Cross-domain canonical</span>'
+          : '';
+        const dupWarn = (dups.titles > 1 || dups.descriptions > 1 || dups.canonicals > 1)
+          ? `<span class="bg-red-50 text-red-700 border border-red-200 text-xs px-2 py-0.5 rounded-full font-medium">⚠ Duplicate meta tags</span>`
+          : '';
+        return `<div class="border border-slate-100 rounded-lg p-3 bg-slate-50/60 space-y-2">
+          <div class="text-xs font-semibold text-slate-500 uppercase tracking-wide">SEO Deep-Dive Signals</div>
+          <div class="flex flex-wrap gap-1.5">
+            ${kw.primary_keyword ? `<span class="${alignColor} border text-xs px-2.5 py-0.5 rounded-full font-medium">Topic "${esc(kw.primary_keyword)}" · ${kw.alignment_score}% aligned</span>` : ''}
+            ${sig.text_to_html_ratio_pct != null ? `<span class="${ratioColor} border text-xs px-2.5 py-0.5 rounded-full">${sig.text_to_html_ratio_pct}% text/HTML</span>` : ''}
+            ${anchors.generic_anchors > 0 ? `<span class="bg-amber-50 text-amber-700 border border-amber-200 text-xs px-2 py-0.5 rounded-full">⚠ ${anchors.generic_anchors} generic anchors</span>` : '<span class="bg-green-50 text-green-700 border border-green-200 text-xs px-2 py-0.5 rounded-full">✓ Descriptive anchors</span>'}
+            ${canonBadge}
+            ${dupWarn}
+            <span class="${lm.main ? 'bg-green-50 text-green-700 border-green-200' : 'bg-slate-100 text-slate-500 border-slate-200'} border text-xs px-2 py-0.5 rounded-full">&lt;main&gt; ${lm.main ? '✓' : '✗'}</span>
+          </div>
+          ${kw.primary_keyword ? `<div class="flex flex-wrap gap-1.5 text-[11px] text-slate-500">
+            <span class="${kw.in_title ? 'text-green-700 font-medium' : 'text-slate-400'}">${kw.in_title ? '✓' : '✗'} in Title</span> ·
+            <span class="${kw.in_meta_description ? 'text-green-700 font-medium' : 'text-slate-400'}">${kw.in_meta_description ? '✓' : '✗'} in Meta</span> ·
+            <span class="${kw.in_h1 ? 'text-green-700 font-medium' : 'text-slate-400'}">${kw.in_h1 ? '✓' : '✗'} in H1</span> ·
+            <span class="${kw.in_h2 ? 'text-green-700 font-medium' : 'text-slate-400'}">${kw.in_h2 ? '✓' : '✗'} in H2</span>
+          </div>` : ''}
+          ${Array.isArray(kw.top_keywords) && kw.top_keywords.length > 0 ? `<div class="flex flex-wrap gap-1">
+            ${kw.top_keywords.slice(0, 5).map(k => `<span class="text-[11px] bg-white border border-slate-200 text-slate-600 px-2 py-0.5 rounded-md">${esc(k.word)} <span class="text-slate-400">${k.density_pct}%</span></span>`).join('')}
+          </div>` : ''}
+        </div>`;
+      })() : ''}
       ${cwv ? `<div class="flex flex-wrap gap-2">${cwv}</div>` : ''}
       ${ps?.opportunities?.length ? `<div class="text-sm text-slate-500">⚡ ${ps.opportunities.slice(0, 2).map(esc).join(' · ')}</div>` : ''}
       ${issues ? `<ul class="space-y-1">${issues}</ul>` : ''}

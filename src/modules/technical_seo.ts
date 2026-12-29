@@ -829,9 +829,17 @@ export async function runTechnicalSeo(
     }
     checks.push({ name: 'No render-blocking scripts', passed: render_blocking_scripts === 0, detail: render_blocking_scripts > 0 ? `${render_blocking_scripts} blocking script${render_blocking_scripts > 1 ? 's' : ''}` : 'All scripts are async/deferred' });
 
-    const hasNoindex = /<meta[^>]+name=["']robots["'][^>]*content=["'][^"']*noindex/i.test(html);
-    checks.push({ name: 'No noindex directive', passed: !hasNoindex });
-    if (hasNoindex) issues.push('CRITICAL: noindex meta tag found — page excluded from all search engines');
+    const xRobotsTag = (sharedHeaders.get('x-robots-tag') ?? '').toLowerCase();
+    const hasMetaNoindex = /<meta[^>]+name=["']robots["'][^>]*content=["'][^"']*noindex/i.test(html);
+    const hasHeaderNoindex = xRobotsTag.includes('noindex');
+    const hasNoindex = hasMetaNoindex || hasHeaderNoindex;
+    checks.push({
+      name: 'No noindex directive',
+      passed: !hasNoindex,
+      detail: hasHeaderNoindex ? 'Blocked by X-Robots-Tag HTTP header' : (hasMetaNoindex ? 'Blocked by meta robots noindex' : 'Indexable'),
+    });
+    if (hasHeaderNoindex) issues.push('CRITICAL: X-Robots-Tag HTTP header contains noindex — page excluded from search engines');
+    else if (hasMetaNoindex) issues.push('CRITICAL: noindex meta tag found — page excluded from all search engines');
 
     checks.push({ name: 'HTML lang attribute', passed: !!langMatch, detail: langMatch?.[1] });
     if (!langMatch) issues.push('Missing lang attribute on <html>');

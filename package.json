@@ -6,7 +6,7 @@
     "dev": "wrangler dev --local",
     "dev:remote": "wrangler dev",
     "build": "node scripts/build.mjs && tailwindcss --content \"./frontend/**/*.{html,js}\" --output dist/assets/styles.css --minify",
-    "check": "tsc --noEmit && node --check frontend/app.js && node --check frontend/tools.js",
+    "check": "tsc --noEmit && node --check frontend/app.js && node --check frontend/tools.js && node --check frontend/pdf-report.js",
     "test": "npm run deploy:dry && node --test tests/cloudflare.test.mjs",
     "deploy": "npm run check && wrangler deploy",
     "deploy:dry": "npm run check && wrangler deploy --dry-run --outdir dist/worker",
