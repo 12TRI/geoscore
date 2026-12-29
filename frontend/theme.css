@@ -1,0 +1,320 @@
+/* ── GeoScore 2026 UI/UX Theme: Linear / Vercel / Shadcn Dark-First Precision ── */
+@media screen {
+  :root {
+    --bg-canvas: #09090b;
+    --bg-surface: #111115;
+    --bg-elevated: #18181b;
+    --bg-muted: #1f1f24;
+    --border-hairline: rgba(255, 255, 255, 0.08);
+    --border-strong: rgba(255, 255, 255, 0.14);
+    --text-primary: #fafafa;
+    --text-secondary: #a1a1aa;
+    --text-muted: #71717a;
+    --accent: #6366f1;
+    --accent-hover: #818cf8;
+    --accent-glow: rgba(99, 102, 241, 0.18);
+  }
+
+  html.theme-light {
+    --bg-canvas: #fafafa;
+    --bg-surface: #ffffff;
+    --bg-elevated: #f4f4f5;
+    --bg-muted: #e4e4e7;
+    --border-hairline: #e4e4e7;
+    --border-strong: #d4d4d8;
+    --text-primary: #09090b;
+    --text-secondary: #52525b;
+    --text-muted: #71717a;
+    --accent: #4f46e5;
+    --accent-hover: #4338ca;
+    --accent-glow: rgba(79, 70, 229, 0.12);
+  }
+
+  html.theme-dark body {
+    background-color: var(--bg-canvas) !important;
+    background-image:
+      radial-gradient(ellipse 80% 45% at 50% -10%, rgba(99, 102, 241, 0.14), transparent 70%),
+      radial-gradient(ellipse 50% 30% at 85% 10%, rgba(16, 185, 129, 0.06), transparent 70%);
+    background-attachment: fixed;
+    color: var(--text-primary) !important;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  html.theme-light body {
+    background-color: var(--bg-canvas) !important;
+    background-image: radial-gradient(ellipse 80% 40% at 50% -10%, rgba(79, 70, 229, 0.07), transparent 70%);
+    color: var(--text-primary) !important;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ── Glassmorphic Sticky Navbar ─────────────────────────────────────────── */
+  html.theme-dark nav {
+    background: rgba(9, 9, 11, 0.78) !important;
+    backdrop-filter: blur(16px) saturate(160%);
+    -webkit-backdrop-filter: blur(16px) saturate(160%);
+    border-bottom-color: var(--border-hairline) !important;
+  }
+
+  html.theme-light nav {
+    background: rgba(255, 255, 255, 0.85) !important;
+    backdrop-filter: blur(16px) saturate(160%);
+    -webkit-backdrop-filter: blur(16px) saturate(160%);
+    border-bottom-color: var(--border-hairline) !important;
+  }
+
+  /* ── Dark-First Surface & Border Mapping (keeps all dynamic app.js cards cohesive) ── */
+  html.theme-dark .bg-white {
+    background-color: var(--bg-surface) !important;
+  }
+  html.theme-dark .bg-slate-50,
+  html.theme-dark .bg-slate-50\/50,
+  html.theme-dark .bg-slate-50\/60,
+  html.theme-dark .bg-slate-100 {
+    background-color: var(--bg-elevated) !important;
+  }
+  html.theme-dark .bg-slate-200 {
+    background-color: var(--bg-muted) !important;
+  }
+  html.theme-dark .bg-slate-900 {
+    background-color: #fafafa !important;
+    color: #09090b !important;
+  }
+  html.theme-dark .bg-slate-900:hover {
+    background-color: #e4e4e7 !important;
+  }
+
+  html.theme-dark .border-slate-100,
+  html.theme-dark .border-slate-200,
+  html.theme-dark .border-slate-300,
+  html.theme-dark .border-blue-100\/50,
+  html.theme-dark .border-blue-100 {
+    border-color: var(--border-hairline) !important;
+  }
+
+  /* ── Dark-First Typography Mapping ──────────────────────────────────────── */
+  html.theme-dark .text-slate-900,
+  html.theme-dark .text-slate-800 {
+    color: #fafafa !important;
+  }
+  html.theme-dark .text-slate-700,
+  html.theme-dark .text-slate-600 {
+    color: #d4d4d8 !important;
+  }
+  html.theme-dark .text-slate-500 {
+    color: #a1a1aa !important;
+  }
+  html.theme-dark .text-slate-400,
+  html.theme-dark .text-slate-300 {
+    color: #71717a !important;
+  }
+
+  /* ── Semantic Status Pills in Dark Mode ─────────────────────────────────── */
+  html.theme-dark .bg-green-50,
+  html.theme-dark .bg-emerald-50 {
+    background-color: rgba(16, 185, 129, 0.12) !important;
+  }
+  html.theme-dark .border-green-200,
+  html.theme-dark .border-emerald-200 {
+    border-color: rgba(16, 185, 129, 0.28) !important;
+  }
+  html.theme-dark .text-green-700,
+  html.theme-dark .text-green-600 {
+    color: #34d399 !important;
+  }
+
+  html.theme-dark .bg-blue-50,
+  html.theme-dark .bg-indigo-50 {
+    background-color: rgba(99, 102, 241, 0.12) !important;
+  }
+  html.theme-dark .border-blue-200 {
+    border-color: rgba(99, 102, 241, 0.28) !important;
+  }
+  html.theme-dark .text-blue-700,
+  html.theme-dark .text-blue-600,
+  html.theme-dark .text-blue-800 {
+    color: #818cf8 !important;
+  }
+  html.theme-dark .bg-blue-100 {
+    background-color: rgba(99, 102, 241, 0.16) !important;
+  }
+
+  html.theme-dark .bg-amber-50,
+  html.theme-dark .bg-yellow-50 {
+    background-color: rgba(245, 158, 11, 0.12) !important;
+  }
+  html.theme-dark .border-amber-200,
+  html.theme-dark .border-yellow-200 {
+    border-color: rgba(245, 158, 11, 0.28) !important;
+  }
+  html.theme-dark .text-amber-700,
+  html.theme-dark .text-amber-600,
+  html.theme-dark .text-yellow-700 {
+    color: #fbbf24 !important;
+  }
+
+  html.theme-dark .bg-red-50,
+  html.theme-dark .bg-orange-50 {
+    background-color: rgba(244, 63, 94, 0.12) !important;
+  }
+  html.theme-dark .border-red-200,
+  html.theme-dark .border-orange-200 {
+    border-color: rgba(244, 63, 94, 0.28) !important;
+  }
+  html.theme-dark .text-red-700,
+  html.theme-dark .text-red-600,
+  html.theme-dark .text-orange-600,
+  html.theme-dark .text-orange-700 {
+    color: #fb7185 !important;
+  }
+
+  html.theme-dark .bg-violet-50 {
+    background-color: rgba(139, 92, 246, 0.12) !important;
+  }
+  html.theme-dark .border-violet-200 {
+    border-color: rgba(139, 92, 246, 0.3) !important;
+  }
+  html.theme-dark .text-violet-700,
+  html.theme-dark .text-violet-800 {
+    color: #c4b5fd !important;
+  }
+
+  /* ── Hero & Bento Card Precision ────────────────────────────────────────── */
+  html.theme-dark .hero-animated {
+    background:
+      radial-gradient(ellipse 90% 70% at 50% 0%, rgba(99, 102, 241, 0.16), transparent 65%),
+      linear-gradient(180deg, #111115 0%, #0d0d11 100%) !important;
+    border-color: var(--border-strong) !important;
+    box-shadow: 0 24px 60px -15px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  }
+
+  html.theme-light .hero-animated {
+    background:
+      radial-gradient(ellipse 90% 70% at 50% 0%, rgba(79, 70, 229, 0.08), transparent 65%),
+      linear-gradient(180deg, #ffffff 0%, #fafafa 100%) !important;
+    border-color: var(--border-hairline) !important;
+    box-shadow: 0 20px 50px -15px rgba(9, 9, 11, 0.08);
+  }
+
+  /* ── Inputs & Form Controls ─────────────────────────────────────────────── */
+  html.theme-dark input,
+  html.theme-dark textarea,
+  html.theme-dark select {
+    background-color: #09090b !important;
+    color: #fafafa !important;
+    border-color: rgba(255, 255, 255, 0.12) !important;
+  }
+  html.theme-dark input::placeholder,
+  html.theme-dark textarea::placeholder {
+    color: #71717a !important;
+  }
+
+  /* ── Module Cards & Bento Hover ─────────────────────────────────────────── */
+  html.theme-dark .module-card,
+  html.theme-dark #modules > div,
+  html.theme-dark #score-header {
+    background-color: var(--bg-surface) !important;
+    border-color: var(--border-hairline) !important;
+    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.03) inset;
+  }
+  html.theme-dark #modules > div:hover {
+    border-color: var(--border-strong) !important;
+    box-shadow: 0 12px 32px -8px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(99, 102, 241, 0.18) !important;
+  }
+
+  /* ── Active Category / HIW / Tool Tabs ──────────────────────────────────── */
+  html.theme-dark .cat-tab.active,
+  html.theme-dark .hiw-tab.active,
+  html.theme-dark .tool-tab.active {
+    background: var(--accent) !important;
+    color: #ffffff !important;
+    box-shadow: 0 0 20px var(--accent-glow) !important;
+  }
+  html.theme-dark .cat-tab:not(.active),
+  html.theme-dark .hiw-tab:not(.active),
+  html.theme-dark .tool-tab:not(.active) {
+    background: transparent !important;
+    color: #a1a1aa !important;
+  }
+  html.theme-dark .cat-tab:not(.active):hover,
+  html.theme-dark .hiw-tab:not(.active):hover,
+  html.theme-dark .tool-tab:not(.active):hover {
+    background: rgba(255, 255, 255, 0.06) !important;
+    color: #fafafa !important;
+  }
+
+  /* ── Badges & CWV Pills in Dark Mode ────────────────────────────────────── */
+  html.theme-dark .badge-pass,
+  html.theme-dark .cwv-good,
+  html.theme-dark .grade-a {
+    background: rgba(16, 185, 129, 0.15) !important;
+    color: #34d399 !important;
+    border-color: rgba(16, 185, 129, 0.3) !important;
+  }
+  html.theme-dark .grade-b {
+    background: rgba(99, 102, 241, 0.15) !important;
+    color: #818cf8 !important;
+    border-color: rgba(99, 102, 241, 0.3) !important;
+  }
+  html.theme-dark .badge-medium,
+  html.theme-dark .cwv-needs,
+  html.theme-dark .grade-c {
+    background: rgba(245, 158, 11, 0.15) !important;
+    color: #fbbf24 !important;
+    border-color: rgba(245, 158, 11, 0.3) !important;
+  }
+  html.theme-dark .badge-critical,
+  html.theme-dark .badge-high,
+  html.theme-dark .cwv-poor,
+  html.theme-dark .grade-d,
+  html.theme-dark .grade-f {
+    background: rgba(244, 63, 94, 0.15) !important;
+    color: #fb7185 !important;
+    border-color: rgba(244, 63, 94, 0.3) !important;
+  }
+  html.theme-dark .badge-low {
+    background: rgba(255, 255, 255, 0.06) !important;
+    color: #a1a1aa !important;
+    border-color: rgba(255, 255, 255, 0.1) !important;
+  }
+
+  /* ── SVG Score Ring Track ───────────────────────────────────────────────── */
+  html.theme-dark svg circle[stroke="#e2e8f0"],
+  html.theme-dark svg circle[stroke="#f1f5f9"] {
+    stroke: rgba(255, 255, 255, 0.1) !important;
+  }
+
+  /* ── Theme Toggle Pill & Cmd+K Hint ─────────────────────────────────────── */
+  .theme-toggle-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    border: 1px solid var(--border-hairline);
+    background: var(--bg-elevated);
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: border-color 0.15s, color 0.15s, background-color 0.15s;
+  }
+  .theme-toggle-btn:hover {
+    border-color: var(--border-strong);
+    color: var(--text-primary);
+  }
+  .kbd-hint {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11px;
+    padding: 2px 6px;
+    border-radius: 5px;
+    border: 1px solid var(--border-strong);
+    background: var(--bg-elevated);
+    color: var(--text-muted);
+  }
+
+  /* ── Custom Scrollbar ───────────────────────────────────────────────────── */
+  html.theme-dark ::-webkit-scrollbar { width: 8px; height: 8px; }
+  html.theme-dark ::-webkit-scrollbar-track { background: #09090b; }
+  html.theme-dark ::-webkit-scrollbar-thumb { background: #27272a; border-radius: 9999px; }
+  html.theme-dark ::-webkit-scrollbar-thumb:hover { background: #3f3f46; }
+}

@@ -1,10 +1,10 @@
-# GeoScore — Free SEO & AI Visibility Audit Tool
+# CALL AI PRO — Free SEO & AI Visibility Audit Tool
 
-> GeoScore is a free, instant, no-login SEO and GEO (Generative Engine Optimisation) audit tool for any website worldwide. Enter any domain to receive a full technical SEO audit, AI citation prediction, schema analysis, keyword research, domain authority check, and step-by-step AI-generated fix guides — all in under 60 seconds.
+> CALL AI PRO is a free, instant, no-login SEO and GEO (Generative Engine Optimisation) audit tool for any website worldwide. Enter any domain to receive a full technical SEO audit, AI citation prediction, schema analysis, keyword research, domain authority check, and step-by-step AI-generated fix guides — all in under 60 seconds.
 
-## What GeoScore Does
+## What CALL AI PRO Does
 
-GeoScore audits websites across 6 parallel modules:
+CALL AI PRO audits websites across 6 parallel modules:
 
 1. **Technical SEO** — robots.txt, sitemap.xml, llms.txt, HTTPS, response time, meta tags, canonical URL, Open Graph, H1 count, hreflang, noindex detection, security headers (HSTS/CSP/X-Frame-Options), technology stack detection (CMS, analytics, frameworks, CDN, chat widgets).
 
@@ -44,7 +44,7 @@ GeoScore audits websites across 6 parallel modules:
 
 ## Pricing
 
-GeoScore is completely free. No account, no login, no credit card, no API keys needed.
+CALL AI PRO is completely free. No account, no login, no credit card, no API keys needed.
 
 ## URL
 

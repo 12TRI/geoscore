@@ -658,7 +658,7 @@ function handleEmbedScript(url: URL): Response {
   el.target = '_blank';
   el.rel = 'noopener';
   el.style.cssText = 'display:inline-flex;align-items:center;gap:6px;background:#fff;border:1px solid #e2e8f0;border-radius:8px;padding:6px 12px;text-decoration:none;font-family:Inter,system-ui,sans-serif;font-size:12px;color:#334155;box-shadow:0 1px 3px rgba(0,0,0,0.08)';
-  el.innerHTML = '<svg width="16" height="16" viewBox="0 0 32 32" fill="none"><rect width="32" height="32" rx="6" fill="#2563eb"/><path d="M7 22L13 13L18 18L24 9" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="9" r="2.5" fill="#34d399"/></svg> <span>GeoScore Audit</span>';
+  el.innerHTML = '<svg width="16" height="16" viewBox="0 0 32 32" fill="none"><rect width="32" height="32" rx="6" fill="#2563eb"/><path d="M7 22L13 13L18 18L24 9" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="9" r="2.5" fill="#34d399"/></svg> <span>CALL AI PRO Audit</span>';
   document.currentScript.parentNode.insertBefore(el, document.currentScript.nextSibling);
 })();`;
 

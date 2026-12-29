@@ -62,7 +62,7 @@
 
   /* Print header */
   #score-header::before {
-    content: "GeoScore Audit Report — " attr(data-domain);
+    content: "CALL AI PRO Audit Report — " attr(data-domain);
     display: block;
     font-size: 8pt;
     color: #94a3b8;

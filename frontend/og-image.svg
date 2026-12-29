@@ -31,9 +31,9 @@
   <circle cx="106" cy="70" r="4.5" fill="#34d399"/>
 
   <!-- Brand name -->
-  <text x="128" y="90" font-size="32" font-weight="800" fill="#0f172a" letter-spacing="-0.5">GeoScore</text>
-  <rect x="270" y="72" width="52" height="24" rx="12" fill="#dbeafe"/>
-  <text x="296" y="89" font-size="12" font-weight="600" fill="#1d4ed8" text-anchor="middle">Free</text>
+  <text x="128" y="90" font-size="32" font-weight="800" fill="#0f172a" letter-spacing="-0.5">CALL AI PRO</text>
+  <rect x="332" y="72" width="52" height="24" rx="12" fill="#dbeafe"/>
+  <text x="358" y="89" font-size="12" font-weight="600" fill="#1d4ed8" text-anchor="middle">Free</text>
 
   <!-- Main headline -->
   <text x="60" y="200" font-size="52" font-weight="800" fill="#0f172a" letter-spacing="-1.5">How visible is your website</text>
@@ -99,5 +99,5 @@
 
   <!-- URL badge -->
   <rect x="900" y="558" width="240" height="42" rx="21" fill="url(#blueGrad)"/>
-  <text x="1020" y="584" font-size="16" font-weight="700" fill="white" text-anchor="middle">GeoScore</text>
+  <text x="1020" y="584" font-size="16" font-weight="700" fill="white" text-anchor="middle">CALL AI PRO</text>
 </svg>
