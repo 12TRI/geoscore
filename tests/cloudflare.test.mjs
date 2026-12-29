@@ -61,6 +61,57 @@ test('rejects invalid audit domains before using bindings', async () => {
   assert.deepEqual(await response.json(), { error: 'Invalid domain' });
 });
 
+test('AI routes use the supported Cloudflare text generation model', async () => {
+  for (const file of ['index.ts', 'lib/llm.ts', 'routes/serp_gen.ts', 'routes/llms_gen.ts', 'routes/schema_gen.ts']) {
+    const content = await readFile(new URL(`../src/${file}`, import.meta.url), 'utf8');
+    assert.ok(!content.includes('@cf/meta/llama-3.1-8b-instruct'), file);
+    assert.ok(content.includes('@cf/meta/llama-3.3-70b-instruct-fp8-fast'), file);
+  }
+  let calls = 0;
+  const response = await worker.fetch(new Request(origin + '/api/llm-test'), {
+    AI: {
+      run: async (model) => {
+        assert.equal(model, '@cf/meta/llama-3.3-70b-instruct-fp8-fast');
+        calls += 1;
+        return { response: calls === 1 ? { ok: true } : ['team collaboration'] };
+      },
+    },
+  }, {});
+  const result = await response.json();
+  assert.equal(result.cf_ai.ok, true);
+  assert.equal(result.geo_query_test.ok, true);
+  assert.equal(calls, 2);
+});
+
+for (const [path, body] of [
+  ['/api/serp-gen', { title: 'GeoScore', description: 'Website audit tool' }],
+  ['/api/llms-gen', { domain: 'example.com' }],
+  ['/api/schema-gen', { domain: 'example.com', businessName: 'Example' }],
+]) {
+  test(`generates ${path} with the supported AI model`, async () => {
+    const response = await worker.fetch(new Request(origin + path, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    }), {
+      AI: {
+        run: async (model, options) => {
+          assert.equal(model, '@cf/meta/llama-3.3-70b-instruct-fp8-fast');
+          if (options.stream) {
+            return new ReadableStream({ start(controller) {
+              controller.enqueue(new TextEncoder().encode('data: {"response":"Generated"}\n\n'));
+              controller.close();
+            } });
+          }
+          return { response: { title: 'GeoScore', description: 'Website audit tool' } };
+        },
+      },
+    }, {});
+    assert.equal(response.status, 200);
+    assert.ok(await response.text());
+  });
+}
+
 test('returns health checks for local D1 and KV', async () => {
   const response = await worker.fetch(new Request(origin + '/api/health'), {
     DB: { prepare: () => ({ run: async () => ({}) }) },

@@ -1,5 +1,6 @@
 import type { Env } from './lib/types';
 import { fetchWithTimeout } from './lib/http';
+import { llmResponseText } from './lib/llm';
 import { auditRateLimit, searchRateLimit, getClientIp } from './lib/rate-limit';
 import { getCachedAudit, cacheKey } from './lib/cache';
 import { handleSearch } from './routes/search';
@@ -323,11 +324,11 @@ async function handleLlmTest(env: Env): Promise<Response> {
 
   // Test CF AI
   try {
-    const cfResult = await env.AI.run('@cf/meta/llama-3.1-8b-instruct', {
+    const cfResult = await env.AI.run('@cf/meta/llama-3.3-70b-instruct-fp8-fast', {
       messages: TEST_MESSAGES,
       max_tokens: 20,
     } as Parameters<typeof env.AI.run>[1]);
-    const text = (cfResult as { response?: string }).response ?? '';
+    const text = llmResponseText(cfResult as { response?: unknown });
     result.cf_ai = { ok: true, text: text.slice(0, 100) };
   } catch (e) {
     result.cf_ai = { ok: false, error: String(e).slice(0, 200) };
@@ -371,11 +372,11 @@ async function handleLlmTest(env: Env): Promise<Response> {
   ];
   // Try CF AI directly (no KV cache involvement)
   try {
-    const cfResult = await env.AI.run('@cf/meta/llama-3.1-8b-instruct', {
+    const cfResult = await env.AI.run('@cf/meta/llama-3.3-70b-instruct-fp8-fast', {
       messages: GEO_MESSAGES,
       max_tokens: 250,
     } as Parameters<typeof env.AI.run>[1]);
-    const raw = (cfResult as { response?: string }).response ?? '';
+    const raw = llmResponseText(cfResult as { response?: unknown });
     const match = raw.match(/\[[\s\S]*?\]/);
     result.geo_query_test = { ok: !!match, raw: raw.slice(0, 300), parsed: match ? match[0] : null };
   } catch (e) {

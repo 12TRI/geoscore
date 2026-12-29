@@ -1,5 +1,11 @@
 import type { Env } from './types';
 
+export function llmResponseText(result: { response?: unknown }): string {
+  const response = result.response;
+  if (response == null) return '';
+  return typeof response === 'string' ? response : JSON.stringify(response);
+}
+
 export interface LlmMessage {
   role: 'system' | 'user' | 'assistant';
   content: string;
@@ -23,7 +29,7 @@ function fnv32(s: string): string {
  *
  * Priority:
  *  1. KV cache (24-hour TTL) — costs zero quota, instant response
- *  2. Cloudflare Workers AI (@cf/meta/llama-3.1-8b-instruct) — free tier
+ *  2. Cloudflare Workers AI (@cf/meta/llama-3.3-70b-instruct-fp8-fast) — free tier
  *  3. Groq (llama-3.1-8b-instant) — free: 14,400 req/day
  *
  * Falls back to Groq on ANY CF AI error (not just quota 4006).
@@ -50,11 +56,11 @@ export async function callLlm(
   // ── 1. Cloudflare Workers AI ────────────────────────────────────────────────
   let cfText = '';
   try {
-    const result = await env.AI.run('@cf/meta/llama-3.1-8b-instruct', {
+    const result = await env.AI.run('@cf/meta/llama-3.3-70b-instruct-fp8-fast', {
       messages,
       max_tokens,
     } as Parameters<typeof env.AI.run>[1]);
-    cfText = (result as { response?: string }).response ?? '';
+    cfText = llmResponseText(result as { response?: unknown });
   } catch {
     // ANY CF AI error (quota 4006, capacity, timeout) → fall through to Groq.
     // We previously only fell through on 4006, so other errors silently killed
@@ -68,7 +74,7 @@ export async function callLlm(
     return cfText;
   }
 
-  // ── 2. Groq fallback (llama-3.1-8b-instant = Llama 3.1 8B, same model) ─────
+  // ── 2. Groq fallback ─────
   if (!env.GROQ_API_KEY) {
     throw new Error('CF AI unavailable — set GROQ_API_KEY secret for free fallback');
   }

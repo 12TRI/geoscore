@@ -1,4 +1,5 @@
 name = "geoscore"
+account_id = "27e0ddc291ea8735d6a3079fca2c15d9"
 main = "src/index.ts"
 compatibility_date = "2025-09-23"
 compatibility_flags = ["nodejs_compat"]
@@ -16,13 +17,16 @@ run_worker_first = ["/", "/index.html", "/tools", "/tools/", "/tools.html", "/ro
 [[d1_databases]]
 binding = "DB"
 database_name = "geoscore-db"
+database_id = "5952e744-70df-48cf-9836-fe3711f1b3cf"
 migrations_dir = "migrations"
 
 [[kv_namespaces]]
 binding = "AUDIT_KV"
+id = "73c5c541bbdf4d3d989e370309a353dc"
 
 [[kv_namespaces]]
 binding = "BUDGET_KV"
+id = "6cf2c19f362c487282ac663f118529b8"
 
 [[vectorize]]
 binding = "VECTORS"
@@ -37,7 +41,7 @@ remote = true
 crons = ["0 2 * * *", "0 8 * * 1"]
 
 [vars]
-NOMINATIM_USER_AGENT = "GeoScore/1.0 (configure-your-contact-email)"
+NOMINATIM_USER_AGENT = "GeoScore/1.0 (+https://github.com/12TRI/geoscore)"
 SEARXNG_URL = ""
 DAILY_BROWSER_BUDGET_SECONDS = "540"
 SITE_URL = ""

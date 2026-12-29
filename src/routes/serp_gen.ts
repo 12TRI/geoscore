@@ -1,4 +1,5 @@
 import type { Env } from '../lib/types';
+import { llmResponseText } from '../lib/llm';
 
 const CORS = {
   'Access-Control-Allow-Origin': '*',
@@ -45,13 +46,13 @@ Output the JSON object only, like this:
 {"title": "...", "description": "..."}`;
 
   try {
-    const result = await (env.AI as any).run('@cf/meta/llama-3.1-8b-instruct', {
+    const result = await (env.AI as any).run('@cf/meta/llama-3.3-70b-instruct-fp8-fast', {
       prompt,
       stream: false,
       max_tokens: 250,
-    }) as { response: string };
+    }) as { response?: unknown };
 
-    const raw = (result.response ?? '').trim();
+    const raw = llmResponseText(result).trim();
 
     // Extract a JSON object even if the model adds surrounding prose
     const match = raw.match(/\{[^{}]*"title"[^{}]*"description"[^{}]*\}/s)
