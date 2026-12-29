@@ -101,6 +101,8 @@ export async function handleGeoProbe(req: Request, env: Env): Promise<Response> 
     }
   } catch { /* DDG unavailable — treat as no knowledge panel */ }
 
+  let visibility_score = 0;
+
   // ── Wikipedia direct check (fallback / consistency with authority module) ─
   // DDG doesn't always surface a panel even when a Wikipedia article exists.
   // Check directly so the result is consistent with what the main audit shows.
@@ -135,7 +137,6 @@ export async function handleGeoProbe(req: Request, env: Env): Promise<Response> 
   }
 
   // ── Score ─────────────────────────────────────────────────────────────────
-  let visibility_score = 0;
   if (has_knowledge_panel)       visibility_score += 50;
   if (entity_type === 'Article') visibility_score += 20;
   if (infobox_fields >= 3)       visibility_score += 15;

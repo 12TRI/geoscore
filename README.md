@@ -8,8 +8,9 @@
 
 A free, open-source SEO and AI-visibility audit tool that analyses any website in under 60 seconds. Built entirely on **Cloudflare's free tier** (Workers, Pages, D1, KV, Vectorize, Workers AI).
 
-**Live demo → [geoscoreapp.pages.dev](https://geoscoreapp.pages.dev)**  
-**Example → [stripe.com audit](https://geoscoreapp.pages.dev/?d=stripe.com)**
+**Upstream demo → [geoscoreapp.pages.dev](https://geoscoreapp.pages.dev)**
+
+**Upstream example → [stripe.com audit](https://geoscoreapp.pages.dev/?d=stripe.com)**
 
 ---
 
@@ -46,154 +47,40 @@ A free, open-source SEO and AI-visibility audit tool that analyses any website i
 ## Architecture
 
 ```
-┌──────────────────────┐     SSE stream      ┌──────────────────────┐
-│  Cloudflare Pages    │ ◄──────────────────  │  Cloudflare Worker   │
-│  (frontend/*)        │                      │  (src/index.ts)      │
-│  Static HTML + JS    │  REST + SSE          │                      │
-└──────────────────────┘                      │  ┌────────────────┐  │
-                                              │  │  D1 (SQLite)   │  │
-                                              │  │  KV (cache)    │  │
-                                              │  │  Vectorize     │  │
-                                              │  │  Workers AI    │  │
-                                              │  └────────────────┘  │
-                                              └──────────────────────┘
+Browser ── HTML, CSS, REST + SSE ── Cloudflare Worker (geoscore)
+                                   ├── Static Assets (frontend/*)
+                                   ├── API router (src/index.ts)
+                                   ├── D1 (SQLite)
+                                   ├── KV (cache + rate limits)
+                                   ├── Vectorize (384 dimensions)
+                                   └── Workers AI
 ```
 
 Each audit module runs in parallel. Results stream back to the browser via **Server-Sent Events** so the UI fills in card by card as checks complete.
 
 ---
 
-## Fork & Deploy in ~10 minutes
+## Deploy this checkout to Cloudflare
 
-### Prerequisites
+This checkout serves the frontend and API from **one Cloudflare Worker**, with production-built Tailwind CSS. No separate Pages project or API URL edit is needed. Canonical URLs, social metadata, robots.txt, sitemap.xml, report links, and embeds use the deployed origin automatically.
+
+1. Install dependencies with `npm ci` and authenticate with `npx wrangler login`.
+2. Run `npm run db:create`, then add the returned `database_id` to the `DB` entry in `wrangler.toml`. Run `npm run db:migrate` before the first deployment. Alternatively, Wrangler can provision D1 on the first deployment when its ID is omitted; apply migrations immediately afterward.
+3. Run `npm run vectorize:create` to create the 384-dimensional index used by BGE Small. KV namespaces are automatically provisioned during deployment when their IDs are omitted. To reuse existing resources, enter their IDs in `wrangler.toml`.
+4. Set a real contact identity in `NOMINATIM_USER_AGENT`. For optional email alerts, set `SITE_URL` to your deployed origin, `ALERT_FROM_EMAIL` to a Resend-verified sender, and the `RESEND_API_KEY` secret. Other optional secrets are `PAGESPEED_API_KEY`, `GOOGLE_API_KEY`, `OPENPAGERANK_KEY`, and `GROQ_API_KEY`; use `npx wrangler secret put NAME`.
+5. Run `npm run deploy:dry` to type-check and bundle without publishing. Run `npm run deploy` when ready to publish the Worker and assets.
+
+For local development, run `npm run db:migrate:local` followed by `npm run dev`. This serves both frontend and API at the address printed by Wrangler. AI and Vectorize are remote-only services and are unavailable in the fully local preview; `npm run dev:remote` enables remote bindings and may consume your account's quotas. Local D1 and KV data remain separate from production.
+
+Run `npm test` for a deploy dry run and the Cloudflare routing, SSE, metadata, and regression tests.
+
+The active `wrangler.toml` is tracked and contains no inherited account resource IDs or secrets. Wrangler may write newly provisioned resource IDs back to it; these are identifiers, not credentials. Never commit API keys or OAuth tokens.
+
+## Prerequisites
 
 - [Cloudflare account](https://dash.cloudflare.com/sign-up) (free tier is enough)
-- [Node.js](https://nodejs.org/) 18+ (for Wrangler CLI)
+- [Node.js](https://nodejs.org/) 22+ (for Wrangler CLI)
 - [Git](https://git-scm.com/)
-
----
-
-### Step 1 — Clone & install
-
-```bash
-git clone https://github.com/YOUR_USERNAME/geoscore.git
-cd geoscore
-npm install
-```
-
----
-
-### Step 2 — Authenticate Wrangler
-
-```bash
-npx wrangler login
-```
-
-This opens a browser window to authorise Wrangler with your Cloudflare account.
-
----
-
-### Step 3 — Create Cloudflare resources
-
-Run each command and **note the IDs** printed — you'll need them in Step 4.
-
-```bash
-# D1 database
-npx wrangler d1 create audit-db
-
-# KV namespaces
-npx wrangler kv namespace create AUDIT_KV
-npx wrangler kv namespace create BUDGET_KV
-
-# Vectorize index (768 dims = Workers AI embedding size)
-npx wrangler vectorize create audit-vectors --dimensions=768 --metric=cosine
-```
-
----
-
-### Step 4 — Configure wrangler.toml
-
-```bash
-cp wrangler.toml.example wrangler.toml
-```
-
-Open `wrangler.toml` and replace the placeholder values with the IDs from Step 3:
-
-```toml
-[[d1_databases]]
-database_id = "YOUR_D1_DATABASE_ID"    # ← paste here
-
-[[kv_namespaces]]
-binding = "AUDIT_KV"
-id = "YOUR_AUDIT_KV_ID"               # ← paste here
-
-[[kv_namespaces]]
-binding = "BUDGET_KV"
-id = "YOUR_BUDGET_KV_ID"              # ← paste here
-```
-
-Also update the `NOMINATIM_USER_AGENT` variable with your own contact info (required by OpenStreetMap's terms of use):
-
-```toml
-[vars]
-NOMINATIM_USER_AGENT = "YourAppName/1.0 (you@yourdomain.com)"
-```
-
-> **Note:** `wrangler.toml` is in `.gitignore` so your IDs are never committed. Only `wrangler.toml.example` is tracked.
-
----
-
-### Step 5 — Apply database migrations
-
-```bash
-# Local development
-npm run db:migrate:local
-
-# Remote (production)
-npm run db:migrate
-```
-
----
-
-### Step 6 — Point the frontend at your Worker
-
-Open `frontend/app.js` and update line 1:
-
-```javascript
-// Change this:
-const API = 'https://audit-api.sprawf.workers.dev';
-
-// To your Worker's URL (you get this after deploying in Step 7):
-const API = 'https://audit-api.YOUR_SUBDOMAIN.workers.dev';
-```
-
-> **Tip:** Your Cloudflare subdomain is shown at `dash.cloudflare.com → Workers & Pages → Overview`.
-
----
-
-### Step 7 — Deploy
-
-```bash
-# Deploy the Worker (backend)
-npm run deploy
-
-# Deploy the frontend to Cloudflare Pages
-npm run deploy:pages
-```
-
-The first `deploy:pages` run will prompt you to create a new Pages project — just accept the defaults.
-
-Your audit tool is now live at `https://audit-api.YOUR_SUBDOMAIN.workers.dev` (API) and the URL printed by the Pages deploy command (frontend).
-
----
-
-### Step 8 (optional) — Local development
-
-```bash
-npm run dev
-```
-
-This starts a local Wrangler dev server at `http://127.0.0.1:8787`. The frontend at `frontend/index.html` can be opened directly in a browser — it will talk to your local Worker.
 
 ---
 
@@ -237,12 +124,12 @@ Leave it empty to skip (keyword module uses Workers AI fallback instead).
 
 ```
 geoscore/
-├── frontend/               # Static site (Cloudflare Pages)
+├── frontend/               # Static site (Workers Static Assets)
 │   ├── index.html          # Single-page app shell
 │   ├── app.js              # All UI logic (~3 700 lines)
 │   ├── print.css           # Print stylesheet
-│   ├── _headers            # Cloudflare Pages HTTP headers
-│   └── _redirects          # Cloudflare Pages redirects
+│   ├── _headers            # Cloudflare static asset HTTP headers
+│   └── _redirects          # No external API proxy
 │
 ├── src/
 │   ├── index.ts            # Worker entry point & router
@@ -312,7 +199,7 @@ This project is designed to run comfortably within Cloudflare's free tier:
 | KV reads | 100K/day | 1–2 reads per audit (cache check) |
 | KV writes | 1,000/day | 1 write per audit (cache store) |
 | Workers AI | ~10K neurons/day | Used for keyword + GEO + AI insights modules |
-| Pages builds | 500/month | 1 per frontend deploy |
+| Pages builds | 500/month | Bundled with the Worker |
 
 For high-traffic use, the AI modules (geo_predicted, keywords, ai_content_insights) are the first to hit limits. They fall back gracefully when quota is exceeded.
 

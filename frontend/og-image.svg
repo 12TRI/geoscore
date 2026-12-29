@@ -99,5 +99,5 @@
 
   <!-- URL badge -->
   <rect x="900" y="558" width="240" height="42" rx="21" fill="url(#blueGrad)"/>
-  <text x="1020" y="584" font-size="16" font-weight="700" fill="white" text-anchor="middle">geoscoreapp.pages.dev</text>
+  <text x="1020" y="584" font-size="16" font-weight="700" fill="white" text-anchor="middle">GeoScore</text>
 </svg>

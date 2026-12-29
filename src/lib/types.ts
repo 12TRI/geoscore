@@ -1,4 +1,8 @@
 export interface Env {
+  ASSETS: Fetcher;
+  SITE_URL: string;
+  ALERT_FROM_EMAIL: string;
+  RESEND_API_KEY?: string;
   DB: D1Database;
   AUDIT_KV: KVNamespace;
   BUDGET_KV: KVNamespace;

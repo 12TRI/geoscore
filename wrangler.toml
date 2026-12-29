@@ -1,32 +1,44 @@
-name = "audit-api"
+name = "geoscore"
 main = "src/index.ts"
 compatibility_date = "2025-09-23"
 compatibility_flags = ["nodejs_compat"]
+workers_dev = true
+
+[build]
+command = "npm run build"
+watch_dir = "frontend"
+
+[assets]
+directory = "./dist/assets"
+binding = "ASSETS"
+run_worker_first = ["/", "/index.html", "/tools", "/tools/", "/tools.html", "/robots.txt", "/sitemap.xml", "/llms.txt", "/api", "/api/*", "/embed.js"]
 
 [[d1_databases]]
 binding = "DB"
-database_name = "audit-db"
-database_id = "40e24c90-028c-4c9c-b202-88cb6d892a45"
+database_name = "geoscore-db"
+migrations_dir = "migrations"
 
 [[kv_namespaces]]
 binding = "AUDIT_KV"
-id = "ea17e4192b59401587bdc22889b9d975"
 
 [[kv_namespaces]]
 binding = "BUDGET_KV"
-id = "be511b47bdaf4ea8b476b14ce2146893"
 
 [[vectorize]]
 binding = "VECTORS"
-index_name = "audit-vectors"
+index_name = "geoscore-vectors"
+remote = true
 
 [ai]
 binding = "AI"
+remote = true
 
 [triggers]
 crons = ["0 2 * * *", "0 8 * * 1"]
 
 [vars]
-NOMINATIM_USER_AGENT = "GeoAuditTool/1.0 (contact@example.com)"
+NOMINATIM_USER_AGENT = "GeoScore/1.0 (configure-your-contact-email)"
 SEARXNG_URL = ""
 DAILY_BROWSER_BUDGET_SECONDS = "540"
+SITE_URL = ""
+ALERT_FROM_EMAIL = ""

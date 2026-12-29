@@ -26,6 +26,17 @@ export default {
     const url = new URL(req.url);
     const { pathname } = url;
 
+    if (pathname !== '/api' && !pathname.startsWith('/api/') && pathname !== '/embed.js') {
+      const response = await env.ASSETS.fetch(req);
+      const contentType = response.headers.get('Content-Type') ?? '';
+      if (!response.ok || !/text\/html|application\/xml|text\/xml|text\/plain/.test(contentType)) return response;
+      const body = (await response.text()).replaceAll('__SITE_URL__', url.origin);
+      const headers = new Headers(response.headers);
+      headers.delete('Content-Length');
+      headers.delete('ETag');
+      return new Response(body, { status: response.status, headers });
+    }
+
     if (req.method === 'OPTIONS') {
       return new Response(null, { headers: CORS_HEADERS });
     }
@@ -558,7 +569,7 @@ async function runMonitoringAlerts(env: Env): Promise<void> {
         const newScore = rawSeo;
         const delta = newScore - row.last_overall;
 
-        if (Math.abs(delta) >= 5 && (env as any).RESEND_API_KEY) {
+        if (Math.abs(delta) >= 5 && env.RESEND_API_KEY && env.SITE_URL && env.ALERT_FROM_EMAIL) {
           await sendAlertEmail(env, row.email, row.domain, row.last_overall, newScore, delta);
         }
 
@@ -572,15 +583,15 @@ async function runMonitoringAlerts(env: Env): Promise<void> {
 
 async function sendAlertEmail(env: Env, to: string, domain: string, oldScore: number, newScore: number, delta: number): Promise<void> {
   const direction = delta > 0 ? '📈 improved' : '📉 dropped';
-  const auditUrl  = `https://geoscoreapp.pages.dev/?d=${domain}`;
+  const auditUrl = `${env.SITE_URL.replace(/\/$/, '')}/?d=${encodeURIComponent(domain)}`;
   await fetch('https://api.resend.com/emails', {
     method: 'POST',
     headers: {
-      'Authorization': `Bearer ${(env as any).RESEND_API_KEY}`,
+      'Authorization': `Bearer ${env.RESEND_API_KEY}`,
       'Content-Type': 'application/json',
     },
     body: JSON.stringify({
-      from: 'GeoScore <alerts@geoscoreapp.pages.dev>',
+      from: env.ALERT_FROM_EMAIL,
       to: [to],
       subject: `${domain} SEO score ${direction} by ${Math.abs(delta)} points`,
       html: `
@@ -639,12 +650,10 @@ async function runWeeklyLearning(env: Env): Promise<void> {
 // ── /embed.js ─────────────────────────────────────────────────────────────────
 function handleEmbedScript(url: URL): Response {
   const domain = url.searchParams.get('domain') ?? '';
-  const auditUrl = `https://geoscoreapp.pages.dev/?d=${encodeURIComponent(domain)}`;
-
   const script = `(function(){
   var d = document.currentScript.getAttribute('data-domain') || ${JSON.stringify(domain)};
   var el = document.createElement('a');
-  el.href = 'https://geoscoreapp.pages.dev/?d=' + encodeURIComponent(d);
+  el.href = ${JSON.stringify(`${url.origin}/?d=`)} + encodeURIComponent(d);
   el.target = '_blank';
   el.rel = 'noopener';
   el.style.cssText = 'display:inline-flex;align-items:center;gap:6px;background:#fff;border:1px solid #e2e8f0;border-radius:8px;padding:6px 12px;text-decoration:none;font-family:Inter,system-ui,sans-serif;font-size:12px;color:#334155;box-shadow:0 1px 3px rgba(0,0,0,0.08)';
